@@ -1,0 +1,7 @@
+# Krakenhead
+
+## Setup
+
+```
+cargo run
+```
