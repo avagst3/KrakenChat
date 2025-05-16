@@ -10,3 +10,10 @@ serde_json = "1.0.140"
 tokio = { version = "1.0", features = ["full"] }
 tokio-tungstenite = { version = "0.26.2", features = ["native-tls"] }
 uuid = { version = "1.16.0", features = ["serde"] }
+cocoon = "0.4.3"
+hex-literal = "0.4.1"
+num-bigint = "0.4.6"
+num-traits = "0.2.19"
+rand = "0.8.5"
+sha2 = "0.10"
+base64 = "0.21"
