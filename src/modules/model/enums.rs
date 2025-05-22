@@ -14,3 +14,12 @@ pub enum Media {
     FILE,
     AUDIO,
 }
+
+#[derive(Serialize,Deserialize)]
+pub enum MessageType {
+    SIGN,
+    LOG,
+    COMMUNICATION,
+    SUCCESS,
+    ERROR,
+}

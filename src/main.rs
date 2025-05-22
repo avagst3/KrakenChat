@@ -1,7 +1,11 @@
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, TcpStream};
 use tokio_tungstenite::accept_async;
 use futures_util::{StreamExt, SinkExt};
-use std::net::SocketAddr;
+use std::{collections::HashMap, net::SocketAddr, sync::Arc};
+use tokio::sync::Mutex;
+use uuid::Uuid;
+
+
 
 #[tokio::main]
 async fn main() {
@@ -9,6 +13,9 @@ async fn main() {
     let listener = TcpListener::bind(&addr).await.expect("Erreur de binding");
 
     println!("Serveur WebSocket lancé sur ws://{addr}");
+    
+
+    //let clients: LogedClient = Arc::new(Mutex::new(HashMap::new()));
 
     while let Ok((stream, addr)) = listener.accept().await {
         tokio::spawn(handle_connection(stream, addr));
