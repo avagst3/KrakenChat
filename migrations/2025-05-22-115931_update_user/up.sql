@@ -1,0 +1,10 @@
+-- Your SQL goes here
+DROP TABLE users;
+
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    uuid VARCHAR UNIQUE NOT NULL,
+    username VARCHAR UNIQUE NOT NULL,
+    password VARCHAR UNIQUE NOT NULL,
+    image_path VARCHAR UNIQUE
+);

@@ -1,4 +1,4 @@
 pub mod crypto;
 pub mod model;
 pub mod utils;
-pub mod events;
+pub mod handler;

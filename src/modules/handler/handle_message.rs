@@ -1,10 +1,12 @@
-use std::{net::SocketAddr};
-
+use std::{collections::HashMap, net::SocketAddr, sync::Arc};
+use tokio::sync::Mutex;
 use serde_json::{self, json};
 use futures_util::{SinkExt, StreamExt};
 use tokio_tungstenite::{accept_async, tungstenite::Message};
 
-use crate::modules::model::{enums::MessageType, structs::{com_structs::IOMessage, errors::MessageParseError}, types::LogedClients};
+use crate::modules::{ model::{enums::MessageType, structs::{com_structs::IOMessage, errors::MessageParseError}, types::LogedClients}};
+
+use super::{handle_communication::handle_communication, handle_register::{handle_log, handle_sign}};
 
 
 /// Handle connection for a client
@@ -13,7 +15,6 @@ use crate::modules::model::{enums::MessageType, structs::{com_structs::IOMessage
 /// 
 /// - `stream` (`tokio`) - Describe this parameter.
 /// - `address` (`SocketAddr`) - Describe this parameter.
-/// - `clients` (`LogedClients`) - Describe this parameter.
 /// 
 /// # Examples
 /// 
@@ -24,10 +25,8 @@ use crate::modules::model::{enums::MessageType, structs::{com_structs::IOMessage
 ///   let result = handle_connection().await;
 /// };
 /// ```
-pub async fn handle_connection(stream:tokio::net::TcpStream,address:SocketAddr,clients:LogedClients) {
+pub async fn handle_message(stream:tokio::net::TcpStream,address:SocketAddr) {
 
-
-    //upgrating tcp stream into a websocket stream
     let ws_stream = match accept_async(stream).await {
         Ok(ws) => ws,
         Err(e) => {
@@ -35,6 +34,8 @@ pub async fn handle_connection(stream:tokio::net::TcpStream,address:SocketAddr,c
             return ;
         },
     };
+
+    let clients:LogedClients = Arc::new(Mutex::new(HashMap::new()));
 
     //split stream into read and write function
     let (mut write, mut read) = ws_stream.split();
@@ -46,9 +47,9 @@ pub async fn handle_connection(stream:tokio::net::TcpStream,address:SocketAddr,c
                 let _ = match parse_message(message) {
                     Ok(msg) => {
                         match msg.message_type {
-                            crate::modules::model::enums::MessageType::SIGN => todo!(),
-                            crate::modules::model::enums::MessageType::LOG => todo!(),
-                            crate::modules::model::enums::MessageType::COMMUNICATION => todo!(),
+                            crate::modules::model::enums::MessageType::SIGN => handle_sign(msg.content),
+                            crate::modules::model::enums::MessageType::LOG => handle_log(),
+                            crate::modules::model::enums::MessageType::COMMUNICATION => handle_communication(),
                             _ => {},
                         }
                     },
