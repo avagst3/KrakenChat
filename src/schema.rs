@@ -19,6 +19,7 @@ diesel::table! {
         id -> Text,
         name -> Text,
         password -> Text,
+        picture_path -> Text,
     }
 }
 

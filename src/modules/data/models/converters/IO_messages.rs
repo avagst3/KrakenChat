@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::modules::model::enums::{InMessageType, OutMessageType};
+use crate::modules::utils::enums::{InMessageType, OutMessageType};
+
+
 
 
 

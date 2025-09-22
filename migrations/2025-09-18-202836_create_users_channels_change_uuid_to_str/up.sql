@@ -1,5 +1,5 @@
 -- Users
-CREATE TABLE users_new (
+CREATE TABLE users(
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL
@@ -10,7 +10,7 @@ DROP TABLE users;
 ALTER TABLE users_new RENAME TO users;
 
 -- Channels
-CREATE TABLE channels_new (
+CREATE TABLE channels (
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL UNIQUE
 );
@@ -20,7 +20,7 @@ DROP TABLE channels;
 ALTER TABLE channels_new RENAME TO channels;
 
 -- User_channels
-CREATE TABLE user_channels_new (
+CREATE TABLE user_channels (
     user_id TEXT NOT NULL,
     channel_id TEXT NOT NULL,
     PRIMARY KEY (user_id, channel_id),

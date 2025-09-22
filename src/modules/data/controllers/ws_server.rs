@@ -4,8 +4,8 @@ use tokio::net::TcpListener;
 
 use crate::modules::data::controllers::{ws_handler::handle_client, ws_struct::ChannelManager};
 
-pub async fn start_server(address:String) -> Result<(),Box<dyn std::error::Error>>{
-    let tcp_listener = TcpListener::bind(address.clone()).await;
+pub async fn start_server(address:&str) -> Result<(),Box<dyn std::error::Error>>{
+    let tcp_listener = TcpListener::bind(address).await;
     match tcp_listener {        
         Ok(listener) => {
             println!("Server started at {}",address);

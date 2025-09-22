@@ -21,7 +21,7 @@ macro_rules! select_all {
 
 #[macro_export]
 macro_rules! select_with_filer {
-    ($table:path,$model:ident,$filter:expr,$conn:expr) => {
+    ($table:path,$filter:expr,$model:ident,$conn:expr) => {
         $table
             .filter($filter)
             .select($model::as_select())

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::modules::{data::models::converters::crypto_types::KeyPoint, model::enums::Media};
+use crate::modules::{data::models::converters::crypto_types::KeyPoint, utils::enums::Media};
 
 
 #[derive(Deserialize)]

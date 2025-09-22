@@ -7,7 +7,7 @@ use futures::{
     SinkExt
 };
 
-use crate::modules::{data::{controllers::ws_struct::ChannelManager, models::converters::IO_messages::IMessage}, model::enums::InMessageType};
+use crate::modules::{data::{controllers::ws_struct::ChannelManager, models::converters::IO_messages::IMessage}, utils::enums::InMessageType};
 
 pub(super) async fn handle_client(
     stream: tokio::net::TcpStream,
