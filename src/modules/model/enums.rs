@@ -12,14 +12,21 @@ pub enum Media {
     MESSAGE,
     IMAGE,
     FILE,
-    AUDIO,
+    VOICE_NOTE,
 }
 
 #[derive(Serialize,Deserialize)]
-pub enum MessageType {
+pub enum InMessageType {
     SIGN,
     LOG,
     COMMUNICATION,
+    OTHER,
+}
+
+#[derive(Serialize,Deserialize)]
+pub enum OutMessageType {    
     SUCCESS,
     ERROR,
+    WARNING,
+    INFO,
 }

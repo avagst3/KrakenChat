@@ -1,4 +1,5 @@
-use karkenhead::modules::{handler::handle_message::handle_message};
+
+use karkenhead::modules::controllers::ws_controller::handle_message;
 use tokio::net::{TcpListener};
 
 
