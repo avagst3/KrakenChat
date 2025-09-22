@@ -10,10 +10,13 @@ pub(super) struct ChannelManager{
 }
 
 impl ChannelManager {
-    fn new() -> Self {
+    pub fn new() -> Self {
         ChannelManager { channels: Arc::new(Mutex::new(HashMap::new())) }
     }
 
+    fn create_existing_channel(&self) {
+        todo!("Create a function that read the DB and create all the channel in the database")
+    }
 
     async fn create(&self) -> String{
         let mut channels = self.channels.lock().await;

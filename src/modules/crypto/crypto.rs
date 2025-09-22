@@ -1,9 +1,8 @@
 use num_bigint::BigUint;
 use rand::Rng;
-use num_traits::FromPrimitive;
 use sha2::{Sha256, Digest};
 
-pub fn getRandBigUint(bits: usize) -> BigUint {
+pub fn get_rand_big_uint(bits: usize) -> BigUint {
 	let mut rng = rand::thread_rng();
 	let bytes = (bits + 7) / 8;
 	let mut random_bytes = vec![0u8; bytes];
