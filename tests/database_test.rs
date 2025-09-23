@@ -1,5 +1,5 @@
 use diesel::{RunQueryDsl, SqliteConnection};
-use karkenhead::{modules::data::{models::db_models::{NewUser}, repositories::users_repository, services::db_service}, schema::users};
+use karkenhead::{modules::data::{models::db_models::{NewChannel, NewUser}, repositories::{channels_repository::ChannelsRepository, users_repository}, services::db_service}, schema::users};
 
 pub fn clean_database(conn: &mut SqliteConnection) {
     diesel::delete(users::table).execute(conn).expect("Failed to clean users table");
@@ -19,7 +19,6 @@ fn test_user_repository() {
     let insertion = repo.add_user(user);
     assert!(insertion.is_ok(),"User insertion failed: {:?}", insertion.err());
 
-    println!("---Test get by id---");
     // Test get by id
     let fetched_user = repo.get_by_id("abcd".to_string());
     assert!(fetched_user.is_ok(), "Failed to fetch user: {:?}", fetched_user.err());
@@ -29,7 +28,6 @@ fn test_user_repository() {
     assert_eq!(fetched_user.name, "username");
     assert_eq!(fetched_user.picture_path, "picture.png");
 
-    println!("---Test get by name---");
     // Test get by name
     let fetched_user = repo.get_by_username("username".to_string());
     assert!(fetched_user.is_ok(), "Failed to fetch user: {:?}", fetched_user.err());
@@ -39,14 +37,12 @@ fn test_user_repository() {
     assert_eq!(fetched_user.name, "username");
     assert_eq!(fetched_user.picture_path, "picture.png");
 
-    println!("---Test update get by picture path---");
     // Test update picture path
     let new_picture_path = String::from("my_pict.png"); 
     let update_path = repo.update_profile_picture("abcd".to_string(), new_picture_path.clone());
     assert!(update_path.is_ok(),"Failed to update path {:?}",update_path.err());
     assert_eq!(update_path.unwrap().picture_path,new_picture_path);
 
-    println!("---Test update username---");
     // Test update username
     let new_username = String::from("acuso");
     let update_username = repo.update_username("abcd".to_string(), new_username.clone());
@@ -56,3 +52,36 @@ fn test_user_repository() {
     clean_database(&mut conn.connection); //Cleaning the database from test data (only for sqlite)
 }
 
+#[test]
+fn test_channels_repository() {
+    let mut conn = db_service::DBService::new();
+    let channel = NewChannel{id:"azert".to_string(),name:"chan"};
+    let mut repo = ChannelsRepository::new(&mut conn);
+
+    // Test insert new channel
+    let insertion = repo.new_channel(channel);
+    assert!(insertion.is_ok(),"Failed to insert channel: {:?}",insertion.err());
+
+    // Test get channel by id
+    let fetch_channel = repo.select_by_id("azert".to_string());
+    assert!(fetch_channel.is_ok(),"Failed to get channel: {:?}",fetch_channel.err());
+    let binding = fetch_channel.unwrap();
+    let selected_channel =binding.first().unwrap();
+    assert_eq!(selected_channel.name,"chan");
+
+    // Test update channel name
+    let new_name = String::from("mychan");
+    let update_channel = repo.update_name("azert".to_string(), new_name.clone());
+    assert!(update_channel.is_ok(),"Failed to update channel name:  {:?}",update_channel.err());
+    assert_eq!(update_channel.unwrap().name,new_name);
+
+    // Test delete channel
+    let delete_result = repo.delete("azert".to_string());
+    assert!(delete_result.is_ok(), "Failed to delete channel: {:?}", delete_result.err());
+    assert_eq!(delete_result.unwrap(), 1); // Ensure one row was deleted
+    // Verify channel no longer exists
+    let fetch_after_delete = repo.select_by_id("azert".to_string());
+    assert!(fetch_after_delete.is_ok(), "Failed to fetch channel after deletion: {:?}", fetch_after_delete.err());
+    assert!(fetch_after_delete.unwrap().is_empty(), "Channel was not deleted properly");
+
+}
