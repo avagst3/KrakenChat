@@ -8,6 +8,7 @@ pub struct User {
     pub id: String,
     pub name: String,
     pub password: String,
+    pub picture_path:String,
 }
 
 #[derive(Insertable)]
@@ -16,6 +17,7 @@ pub struct NewUser<'a> {
     pub id: String,
     pub name: &'a str,
     pub password: &'a str,
+    pub picture_path:String,
 }
 
 #[derive(Queryable,Selectable)]
