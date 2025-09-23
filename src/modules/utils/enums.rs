@@ -3,16 +3,16 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize,Deserialize)]
 pub enum StatusCode {
     SUCCESS,
-    ERROR_SENDER,
-    ERROR_RECEIVER,
-    ERROR_SERVER,
+    ErrorSender,
+    ErrorReceiver,
+    ErrorServer,
 }
 #[derive(Serialize,Deserialize)]
 pub enum Media {
     MESSAGE,
     IMAGE,
     FILE,
-    VOICE_NOTE,
+    VoiceNote,
 }
 
 #[derive(Serialize,Deserialize)]
