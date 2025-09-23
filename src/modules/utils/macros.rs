@@ -31,15 +31,15 @@ macro_rules! select_with_filer {
 
 #[macro_export]
 macro_rules! select_all_jointure {
-    ($table:path,$jointure:expr,$filter:expr,$selection:expr,$model:path,$conn:expr) => {
-        $table
-            .inner_join($jointure)
+    ($join_expr:expr, $filter:expr, $selection:expr, $model:path, $conn:expr) => {
+        $join_expr
             .filter($filter)
             .select($selection)
             .load::<$model>($conn)
             .ok()
     };
 }
+
 
 #[macro_export]
 macro_rules! delete {
