@@ -19,6 +19,6 @@ num-traits = "0.2.19"
 rand = "0.8.5"
 sha2 = "0.10"
 base64 = "0.21"
-diesel = { version = "2.2.0", features = ["sqlite", "returning_clauses_for_sqlite_3_35","uuid"] }
+diesel = { version = "2.2.0", features = ["sqlite", "returning_clauses_for_sqlite_3_35","uuid","r2d2"] }
 dotenvy = "0.15"
 libsqlite3-sys = { version = "0.26", features = ["bundled"] }

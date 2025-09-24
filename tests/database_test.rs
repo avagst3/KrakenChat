@@ -48,8 +48,9 @@ fn test_user_repository() {
     let update_username = repo.update_username("abcd".to_string(), new_username.clone());
     assert!(update_username.is_ok(),"Failed to update username {:?}",update_username.err());
     assert_eq!(update_username.unwrap().name,new_username);
+    let mut db_conn = conn.connection.get().expect("Failled to get connection");
 
-    clean_database(&mut conn.connection); //Cleaning the database from test data (only for sqlite)
+    clean_database(&mut db_conn); //Cleaning the database from test data (only for sqlite)
 }
 
 #[test]
