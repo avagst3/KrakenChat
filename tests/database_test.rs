@@ -1,9 +1,9 @@
 use diesel::{RunQueryDsl, SqliteConnection};
-use karkenhead::{modules::data::{models::db_models::{NewChannel, NewUser}, repositories::{channels_repository::ChannelsRepository, users_repository}, services::db_service}, schema::users};
+use karkenhead::{modules::data::{models::db_models::{Channel, NewChannel, NewUser, User, UserChannel}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::{self, UserRepository}}, services::db_service}, schema::{channels, users}};
 
-pub fn clean_database(conn: &mut SqliteConnection) {
+fn clean_database(conn: &mut SqliteConnection) {
     diesel::delete(users::table).execute(conn).expect("Failed to clean users table");
-    // diesel::delete(channels::table).execute(conn).expect("Failed to clean channels table");
+    diesel::delete(channels::table).execute(conn).expect("Failed to clean channels table");
     // diesel::delete(user_channels::table).execute(conn).expect("Failed to clean user_channels table");
 }
 
@@ -84,4 +84,24 @@ fn test_channels_repository() {
     assert!(fetch_after_delete.is_ok(), "Failed to fetch channel after deletion: {:?}", fetch_after_delete.err());
     assert!(fetch_after_delete.unwrap().is_empty(), "Channel was not deleted properly");
 
+}
+
+#[test]
+fn test_user_channel_repository()  {
+    let mut conn = db_service::DBService::new();
+    let mut repo = UserChannelsRepository::new(&mut conn);
+    let mut u_repo = UserRepository::new(&mut conn);
+    let mut c_repo = ChannelsRepository::new(&mut conn);
+    let user = User{id:"azert".to_string(),name:"user".to_string(),password:"1234".to_string(),picture_path:"pict.png".to_string()};
+    let channel = Channel{id:"id".to_string(),name:"my_channel".to_string()};
+    let user_channel = UserChannel{user_id:user.id.clone(),channel_id:channel.id.clone()};
+
+    // Test insertion
+    let insertion = repo.add_user_to_channel(user_channel);
+    assert!(insertion.is_ok(),"Failed to join user to channel: {:?}",insertion.err());
+    
+    // Test get user channels
+    let user_channels = repo.get_user_channels(user.id);
+
+    
 }
