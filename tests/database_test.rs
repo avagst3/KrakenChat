@@ -1,5 +1,5 @@
 use diesel::{RunQueryDsl, SqliteConnection};
-use karkenhead::{modules::data::{models::db_models::{Channel, NewChannel, NewUser, User, UserChannel}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::{self, UserRepository}}, services::db_service}, schema::{channels, users}};
+use karkenhead::{modules::data::{models::db_models::{NewChannel, NewUser, UserChannel}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::{self, UserRepository}}, services::db_service}, schema::{channels, users}};
 use uuid::Uuid;
 
 fn clean_database(conn: &mut SqliteConnection) {
@@ -13,7 +13,7 @@ fn test_user_repository() {
     // Create all required element for the tests 
     let mut conn = db_service::DBService::new();
     let user = NewUser{id:"abcd".to_string(),name:"username",password:"password",picture_path:"picture.png".to_string()};
-    let mut repo = users_repository::UserRepository::new(&mut conn);
+    let repo = users_repository::UserRepository::new(&mut conn);
 
     println!("---Test insertion---");
     // Test insertion
@@ -58,7 +58,7 @@ fn test_user_repository() {
 fn test_channels_repository() {
     let mut conn = db_service::DBService::new();
     let channel = NewChannel{id:"azert".to_string(),name:"chan"};
-    let mut repo = ChannelsRepository::new(&mut conn);
+    let repo = ChannelsRepository::new(&mut conn);
 
     // Test insert new channel
     let insertion = repo.new_channel(channel);
@@ -91,9 +91,9 @@ fn test_channels_repository() {
 #[test]
 fn test_user_channel_repository()  {
     let mut conn = db_service::DBService::new();
-    let mut repo = UserChannelsRepository::new(&mut conn);
-    let mut u_repo = UserRepository::new(&mut conn);
-    let mut c_repo = ChannelsRepository::new(&mut conn);
+    let repo = UserChannelsRepository::new(&mut conn);
+    let u_repo = UserRepository::new(&mut conn);
+    let c_repo = ChannelsRepository::new(&mut conn);
     let user = NewUser {id:Uuid::new_v4().to_string(),name:"user",password:"1234",picture_path:"pict.png".to_string()};
     let channel = NewChannel{id:Uuid::new_v4().to_string(),name:"my_channel"};
     let user_channel = UserChannel{user_id:user.id.clone(),channel_id:channel.id.clone()};
@@ -121,5 +121,7 @@ fn test_user_channel_repository()  {
 
     // Test delete user from channel
     let delete_user = repo.remove_user_from_channel(&created_channel.id, &created_user.id);
+    assert!(delete_user.is_ok());
+    assert_eq!(delete_user.unwrap(),1);
     
 }
