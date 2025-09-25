@@ -36,7 +36,7 @@ impl UserChannelsRepository {
         insert_new!(user_channels::table,UserChannel,record,&mut conn)
     }
 
-    pub fn get_user_channels(&self, user_id: String) -> Option<Vec<Channel>> {
+    pub fn get_user_channels(&self, user_id: &String) -> Option<Vec<Channel>> {
         let mut conn = self.get_conn();
         select_all_jointure!(
             user_channels::table
@@ -49,7 +49,7 @@ impl UserChannelsRepository {
         )
     }
 
-    pub fn get_channel_users(&self,channel_id:String) -> std::option::Option<Vec<User>>{
+    pub fn get_channel_users(&self,channel_id:&String) -> std::option::Option<Vec<User>>{
         let mut conn = self.get_conn();
         select_all_jointure!(
             user_channels::table
@@ -62,7 +62,7 @@ impl UserChannelsRepository {
         )
     }
 
-    pub fn remove_user_from_channel(&self,channel_id:String,user_id: String) -> Result<usize, diesel::result::Error> {
+    pub fn remove_user_from_channel(&self,channel_id:&String,user_id: &String) -> Result<usize, diesel::result::Error> {
         let mut conn = self.get_conn();
         delete!(user_channels::table
             .filter(user_channels::user_id.eq(user_id))

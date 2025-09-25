@@ -16,12 +16,12 @@ impl UserRepository {
         UserRepository { db_connection: service.connection.clone() }
     }
 
-    pub fn get_by_id(&self,user_id:String) -> Result<Vec<User>, diesel::result::Error>{
+    pub fn get_by_id(&self,user_id:&String) -> Result<Vec<User>, diesel::result::Error>{
         let mut conn = self.get_conn();
         select_with_filer!(users::table,id.eq(user_id),User,&mut conn)
     }
 
-    pub fn get_by_username(&self,username:String)-> Result<Vec<User>, diesel::result::Error>{
+    pub fn get_by_username(&self,username:&String)-> Result<Vec<User>, diesel::result::Error>{
         let mut conn = self.get_conn();
         select_with_filer!(users::table,name.eq(username),User,&mut conn)
     }
@@ -31,12 +31,12 @@ impl UserRepository {
         insert_new!(users::table, User, user, &mut conn)
     }
 
-    pub fn update_username(&self,user_id:String,new_username:String)-> Result<User, diesel::result::Error>{
+    pub fn update_username(&self,user_id:&String,new_username:&String)-> Result<User, diesel::result::Error>{
         let mut conn = self.get_conn();
         update!(users::table,user_id,name.eq(new_username),User,&mut conn)
     }
 
-    pub fn update_profile_picture(&self,user_id:String,new_picture_path:String)-> Result<User, diesel::result::Error>{
+    pub fn update_profile_picture(&self,user_id:&String,new_picture_path:&String)-> Result<User, diesel::result::Error>{
         let mut conn = self.get_conn();
         update!(users::table,user_id,picture_path.eq(new_picture_path),User,&mut conn)
     }

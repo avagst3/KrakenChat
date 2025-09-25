@@ -26,7 +26,7 @@ impl DieselRepository for ChannelsRepository  {
 }
 
 impl ChannelsRepository   {
-    pub fn new(db_connection:&mut DBService) -> Self {
+    pub fn new(db_connection:&DBService) -> Self {
         ChannelsRepository { db_connection: db_connection.connection.clone() } // here clone don't copy the reference but add a reference (due to pool)
     }
 
@@ -35,17 +35,17 @@ impl ChannelsRepository   {
         insert_new!(channels::table,Channel,channel,&mut conn)
     }
 
-    pub fn select_by_id(&self,channel_id:String) -> Result<Vec<Channel>,diesel::result::Error> {
+    pub fn select_by_id(&self,channel_id:&String) -> Result<Vec<Channel>,diesel::result::Error> {
         let mut conn = self.get_conn();
         select_with_filer!(channels::table,id.eq(channel_id),Channel,&mut conn)
     }
 
-    pub fn update_name(&self,channel_id:String,new_name:String) -> Result<Channel,diesel::result::Error> {
+    pub fn update_name(&self,channel_id:&String,new_name:&String) -> Result<Channel,diesel::result::Error> {
         let mut conn = self.get_conn();
         update!(channels::table,channel_id,name.eq(new_name),Channel,&mut conn)
     }
 
-    pub fn delete(&self,channel_id:String) -> Result<usize, diesel::result::Error> {
+    pub fn delete(&self,channel_id:&String) -> Result<usize, diesel::result::Error> {
         let mut conn = self.get_conn();
         delete!(channels::table.filter(id.eq(channel_id)),&mut conn)
     }
