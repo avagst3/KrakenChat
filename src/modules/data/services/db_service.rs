@@ -3,6 +3,7 @@ use std::env;
 
 use diesel::{r2d2::{ConnectionManager, Pool}, SqliteConnection};
 use dotenvy::dotenv;
+use once_cell::sync::Lazy;
 
 pub struct DBService {
     pub connection: Pool<ConnectionManager<SqliteConnection>>
@@ -19,3 +20,5 @@ impl DBService {
         DBService{ connection: pool }
     }
 }
+
+pub static DB: Lazy<DBService> = Lazy::new(|| DBService::new());

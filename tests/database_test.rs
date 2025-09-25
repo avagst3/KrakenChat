@@ -1,17 +1,17 @@
 use diesel::{RunQueryDsl, SqliteConnection};
-use karkenhead::{modules::data::{models::db_models::{NewChannel, NewUser, UserChannel}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::{self, UserRepository}}, services::db_service}, schema::{channels, users}};
+use karkenhead::{modules::data::{models::db_models::{NewChannel, NewUser, UserChannel}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::{self, UserRepository}}, services::db_service::{self, DB}}, schema::{channels, user_channels, users}};
 use uuid::Uuid;
 
 fn clean_database(conn: &mut SqliteConnection) {
     diesel::delete(users::table).execute(conn).expect("Failed to clean users table");
     diesel::delete(channels::table).execute(conn).expect("Failed to clean channels table");
-    // diesel::delete(user_channels::table).execute(conn).expect("Failed to clean user_channels table");
+    diesel::delete(user_channels::table).execute(conn).expect("Failed to clean user_channels table");
 }
 
 #[test]
 fn test_user_repository() { 
     // Create all required element for the tests 
-    let mut conn = db_service::DBService::new();
+    let mut conn = &DB;
     let user = NewUser{id:"abcd".to_string(),name:"username",password:"password",picture_path:"picture.png".to_string()};
     let repo = users_repository::UserRepository::new(&mut conn);
 
@@ -52,11 +52,12 @@ fn test_user_repository() {
     let mut db_conn = conn.connection.get().expect("Failled to get connection");
 
     clean_database(&mut db_conn); //Cleaning the database from test data (only for sqlite)
+    
 }
 
 #[test]
 fn test_channels_repository() {
-    let mut conn = db_service::DBService::new();
+    let mut conn =&DB;
     let channel = NewChannel{id:"azert".to_string(),name:"chan"};
     let repo = ChannelsRepository::new(&mut conn);
 
@@ -85,12 +86,13 @@ fn test_channels_repository() {
     let fetch_after_delete = repo.select_by_id(&"azert".to_string());
     assert!(fetch_after_delete.is_ok(), "Failed to fetch channel after deletion: {:?}", fetch_after_delete.err());
     assert!(fetch_after_delete.unwrap().is_empty(), "Channel was not deleted properly");
-
+    let mut db_conn = conn.connection.get().expect("Failled to get connection");
+    clean_database(&mut db_conn);
 }
 
 #[test]
 fn test_user_channel_repository()  {
-    let mut conn = db_service::DBService::new();
+    let mut conn = &DB;
     let repo = UserChannelsRepository::new(&mut conn);
     let u_repo = UserRepository::new(&mut conn);
     let c_repo = ChannelsRepository::new(&mut conn);
@@ -123,5 +125,6 @@ fn test_user_channel_repository()  {
     let delete_user = repo.remove_user_from_channel(&created_channel.id, &created_user.id);
     assert!(delete_user.is_ok());
     assert_eq!(delete_user.unwrap(),1);
-    
+    let mut db_conn = conn.connection.get().expect("Failled to get connection");
+    clean_database(&mut db_conn);
 }
