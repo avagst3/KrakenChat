@@ -26,8 +26,4 @@ diesel::table! {
 diesel::joinable!(user_channels -> channels (channel_id));
 diesel::joinable!(user_channels -> users (user_id));
 
-diesel::allow_tables_to_appear_in_same_query!(
-    channels,
-    user_channels,
-    users,
-);
+diesel::allow_tables_to_appear_in_same_query!(channels, user_channels, users,);

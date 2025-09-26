@@ -1,0 +1,23 @@
+
+
+services:
+  postgres:
+    image: postgres:16.4
+    container_name: kraken-postgres
+    restart: always
+    ports:
+      - "5432:5432"           # host_port:container_port
+    volumes:
+      - kraken-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: karkendb
+      POSTGRES_USER: krakenserver
+      POSTGRES_PASSWORD: weRtheSquiD
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krakenserver -d karkendb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  kraken-data:

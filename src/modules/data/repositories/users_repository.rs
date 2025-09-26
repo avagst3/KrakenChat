@@ -2,11 +2,11 @@ use crate::{ insert_new, modules::{data::{models::db_models::{NewUser, User}, se
 use diesel::{prelude::*, r2d2::{ConnectionManager, Pool, PooledConnection}};
 use diesel::SelectableHelper;
 pub struct UserRepository{
-    db_connection : Pool<ConnectionManager<SqliteConnection>>,
+    db_connection : Pool<ConnectionManager<PgConnection>>,
 }
 
 impl DieselRepository for UserRepository {
-    fn get_conn(&self) ->PooledConnection<ConnectionManager<SqliteConnection>> {
+    fn get_conn(&self) ->PooledConnection<ConnectionManager<PgConnection>> {
         self.db_connection.get().expect("Failed to get connection")
     }
 }

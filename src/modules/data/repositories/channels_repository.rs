@@ -16,14 +16,15 @@ use crate::select_with_filer;
 use crate::update;
 
 pub struct ChannelsRepository{
-    db_connection: Pool<ConnectionManager<SqliteConnection>>,
+    db_connection: Pool<ConnectionManager<PgConnection>>,
 }
 
 impl DieselRepository for ChannelsRepository  {
-    fn get_conn(&self) ->diesel::r2d2::PooledConnection<ConnectionManager<SqliteConnection>> {
+    fn get_conn(&self) ->diesel::r2d2::PooledConnection<ConnectionManager<PgConnection>> {
         self.db_connection.get().expect("Failed to get connection")
     }
 }
+
 
 impl ChannelsRepository   {
     pub fn new(db_connection:&DBService) -> Self {

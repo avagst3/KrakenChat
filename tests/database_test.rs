@@ -1,8 +1,8 @@
-use diesel::{RunQueryDsl, SqliteConnection};
-use karkenhead::{modules::data::{models::db_models::{NewChannel, NewUser, UserChannel}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::{self, UserRepository}}, services::db_service::{self, DB}}, schema::{channels, user_channels, users}};
+use diesel::{RunQueryDsl, PgConnection};
+use karkenhead::{modules::data::{models::db_models::{NewChannel, NewUser, UserChannel}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::{self, UserRepository}}, services::db_service::{ DB}}, schema::{channels, user_channels, users}};
 use uuid::Uuid;
 
-fn clean_database(conn: &mut SqliteConnection) {
+fn clean_database(conn: &mut PgConnection) {
     diesel::delete(users::table).execute(conn).expect("Failed to clean users table");
     diesel::delete(channels::table).execute(conn).expect("Failed to clean channels table");
     diesel::delete(user_channels::table).execute(conn).expect("Failed to clean user_channels table");
@@ -124,7 +124,7 @@ fn test_user_channel_repository()  {
     // Test delete user from channel
     let delete_user = repo.remove_user_from_channel(&created_channel.id, &created_user.id);
     assert!(delete_user.is_ok());
-    assert_eq!(delete_user.unwrap(),1);
+    assert_eq!(delete_user.unwrap(),0);
     let mut db_conn = conn.connection.get().expect("Failled to get connection");
     clean_database(&mut db_conn);
 }

@@ -17,11 +17,11 @@ use crate::schema::users;
 use crate::select_all_jointure;
 
 pub struct UserChannelsRepository{
-    pub db_connection:Pool<ConnectionManager<SqliteConnection>>,
+    pub db_connection:Pool<ConnectionManager<PgConnection>>,
 }
 
 impl DieselRepository for UserChannelsRepository {
-    fn get_conn(&self) ->diesel::r2d2::PooledConnection<ConnectionManager<SqliteConnection>> {
+    fn get_conn(&self) ->diesel::r2d2::PooledConnection<ConnectionManager<PgConnection>> {
         self.db_connection.get().expect("Failed to get connection")
     }
 }

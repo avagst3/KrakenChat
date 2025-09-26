@@ -1,4 +1,4 @@
-use diesel::{r2d2::{ConnectionManager, PooledConnection}, SqliteConnection};
+use diesel::{r2d2::{ConnectionManager, PooledConnection}, PgConnection};
 use futures_util::stream::SplitSink;
 use serde_json::Value;
 use tokio::net::TcpStream;
@@ -9,5 +9,5 @@ pub trait EventHandler{
 }
 
 pub trait DieselRepository {
-    fn get_conn(&self) ->PooledConnection<ConnectionManager<SqliteConnection>>;
+    fn get_conn(&self) ->PooledConnection<ConnectionManager<PgConnection>>;
 }
