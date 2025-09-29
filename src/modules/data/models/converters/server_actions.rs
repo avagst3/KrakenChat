@@ -11,7 +11,7 @@ pub struct ServerComMessage{
     pub content:String
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize)]
 pub struct LogDataMessage{
     pub profile_picture:String,
     pub server_point: KeyPoint,

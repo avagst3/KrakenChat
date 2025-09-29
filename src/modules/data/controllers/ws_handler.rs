@@ -7,12 +7,16 @@ use futures::{
     SinkExt
 };
 
-use crate::modules::{data::{controllers::ws_struct::ChannelManager, models::converters::IO_messages::IMessage}, utils::enums::InMessageType};
+use crate::modules::{crypto::elliptic::EllipticCurve, data::{controllers::{actions::log_action::{log_event, sign_event}, ws_struct::ChannelManager}, models::converters::{crypto_types::KeyPoint, IO_messages::{IMessage, OMessage}}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::UserRepository}}, utils::enums::{InMessageType, OutMessageType}};
 
 pub(super) async fn handle_client(
     stream: tokio::net::TcpStream,
     addr: std::net::SocketAddr,
     channel_manager: Arc<ChannelManager>,
+    user_repository:Arc<UserRepository>,
+    channel_repository:Arc<ChannelsRepository>,
+    user_channels_repository:Arc<UserChannelsRepository>,
+    curve:Arc<EllipticCurve>,
 ){
     let ws_stream = accept_async(stream).await.expect("Error during WebSocket handshake");
     println!("New WebSocket connection: {}",addr);
@@ -36,9 +40,41 @@ pub(super) async fn handle_client(
                 match message_content {
                     Ok(message_struct) => {
                         match message_struct.message_type {
-                            InMessageType::SIGN => {}
+                            InMessageType::SIGN => {
+                                let event_result = sign_event(message_struct.content, user_repository.clone(),curve.clone());
+                                match event_result {
+                                    Ok(action_success) => {
+                                        let keypoint_json = serde_json::to_value(action_success).unwrap();
+                                        let output_message = OMessage::success(keypoint_json);
+                                        let json_message = serde_json::to_string(&output_message).unwrap();
+                                        tx.send(Message::Text(json_message.into())).unwrap()
+                                    }
+                                    Err(action_error) =>{
+                                        let error_as_json = serde_json::to_value(action_error.to_string()).unwrap();
+                                        let output_message = OMessage::error(error_as_json);
+                                        let json_message = serde_json::to_string(&output_message).unwrap();
+                                        tx.send(Message::Text(json_message.into())).unwrap()
+                                    }
+                                }
+                            },
                             InMessageType::COMMUNICATION => {}
-                            InMessageType::LOG => {}
+                            InMessageType::LOG => {
+                                let event_result = log_event(message_struct.content, user_repository.clone(),curve.clone());
+                                match event_result {
+                                    Ok(action_success) => {
+                                        let keypoint_json = serde_json::to_value(action_success).unwrap();
+                                        let output_message = OMessage::success(keypoint_json);
+                                        let json_message = serde_json::to_string(&output_message).unwrap();
+                                        tx.send(Message::Text(json_message.into())).unwrap()
+                                    }
+                                    Err(action_error) =>{
+                                        let error_as_json = serde_json::to_value(action_error.to_string()).unwrap();
+                                        let output_message = OMessage::error(error_as_json);
+                                        let json_message = serde_json::to_string(&output_message).unwrap();
+                                        tx.send(Message::Text(json_message.into())).unwrap()
+                                    }
+                                }
+                            }
                             InMessageType::OTHER => {}
                             _ => eprintln!("Request with unknown message type")
                         }
