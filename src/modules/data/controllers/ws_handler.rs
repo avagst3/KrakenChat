@@ -31,7 +31,6 @@ pub(super) async fn handle_client(
             write.send(msg).await.expect("Failed to send message");
         }
     });
-    let mut current_channel = String::new();
     while let Some(message) = read.next().await {
         match message {
             Ok(Message::Text(message_text)) => {
