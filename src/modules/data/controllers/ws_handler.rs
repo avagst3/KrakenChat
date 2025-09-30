@@ -7,82 +7,144 @@ use futures::{
     SinkExt
 };
 
-use crate::modules::{crypto::elliptic::EllipticCurve, data::{controllers::{actions::log_action::{log_event, sign_event}, ws_struct::ChannelManager}, models::converters::{crypto_types::KeyPoint, IO_messages::{IMessage, OMessage}}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::UserRepository}}, utils::enums::{InMessageType, OutMessageType}};
+use crate::modules::{crypto::elliptic::EllipticCurve, data::{controllers::{actions::log_action::{log_event, sign_event}, ws_server::AppState, ws_struct::ChannelManager}, models::converters::{crypto_types::KeyPoint, IO_messages::{IMessage, OMessage}}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::UserRepository}}, utils::enums::{InMessageType, OutMessageType}};
 
-pub(super) async fn handle_client(
-    stream: tokio::net::TcpStream,
-    addr: std::net::SocketAddr,
-    channel_manager: Arc<ChannelManager>,
-    user_repository:Arc<UserRepository>,
-    channel_repository:Arc<ChannelsRepository>,
-    user_channels_repository:Arc<UserChannelsRepository>,
-    curve:Arc<EllipticCurve>,
-){
-    let ws_stream = accept_async(stream).await.expect("Error during WebSocket handshake");
-    println!("New WebSocket connection: {}",addr);
+use socketioxide::{adapter::Adapter, extract::{AckSender, Data, SocketRef, State}, SocketIo};
+use rmpv::Value;
+use tracing::info;
 
-    let(mut write,mut read) = ws_stream.split();
-    let(tx,mut rx) = mpsc::unbounded_channel();
+pub(crate) async fn on_connect(
+    socket: SocketRef,
+    Data(data): Data<Value>,
+    State(state): State<AppState>,   // 👈 HERE
+) {
+    info!(ns = socket.ns(), ?socket.id, "Socket.IO connected");
+    
+    // Add reference to state data
+    let user_repo = state.user_repo.clone();
+    let channel_repo = state.channel_repo.clone();
+    let user_channels_repo = state.channel_repo.clone();
+    let curve = state.curve.clone();
 
-    let channel_manager = channel_manager;
+    socket.emit("auth", &data).ok();
 
-    tokio::spawn(async move {
-        while let Some(msg) = rx.recv().await {
-            write.send(msg).await.expect("Failed to send message");
-        }
-    });
-    while let Some(message) = read.next().await {
-        match message {
-            Ok(Message::Text(message_text)) => {
-                let message_as_string = message_text.to_string();
-                let message_content:Result<IMessage,Error> = serde_json::from_str(&message_as_string);
-                match message_content {
-                    Ok(message_struct) => {
-                        match message_struct.message_type {
-                            InMessageType::SIGN => {
-                                let event_result = sign_event(message_struct.content, user_repository.clone(),curve.clone());
-                                match event_result {
-                                    Ok(action_success) => {
-                                        let keypoint_json = serde_json::to_value(action_success).unwrap();
-                                        let output_message = OMessage::success(keypoint_json);
-                                        let json_message = serde_json::to_string(&output_message).unwrap();
-                                        tx.send(Message::Text(json_message.into())).unwrap()
-                                    }
-                                    Err(action_error) =>{
-                                        let error_as_json = serde_json::to_value(action_error.to_string()).unwrap();
-                                        let output_message = OMessage::error(error_as_json);
-                                        let json_message = serde_json::to_string(&output_message).unwrap();
-                                        tx.send(Message::Text(json_message.into())).unwrap()
-                                    }
-                                }
-                            },
-                            InMessageType::COMMUNICATION => {}
-                            InMessageType::LOG => {
-                                let event_result = log_event(message_struct.content, user_repository.clone(),curve.clone());
-                                match event_result {
-                                    Ok(action_success) => {
-                                        let keypoint_json = serde_json::to_value(action_success).unwrap();
-                                        let output_message = OMessage::success(keypoint_json);
-                                        let json_message = serde_json::to_string(&output_message).unwrap();
-                                        tx.send(Message::Text(json_message.into())).unwrap()
-                                    }
-                                    Err(action_error) =>{
-                                        let error_as_json = serde_json::to_value(action_error.to_string()).unwrap();
-                                        let output_message = OMessage::error(error_as_json);
-                                        let json_message = serde_json::to_string(&output_message).unwrap();
-                                        tx.send(Message::Text(json_message.into())).unwrap()
-                                    }
-                                }
-                            }
-                            InMessageType::OTHER => {}
-                            _ => eprintln!("Request with unknown message type")
-                        }
-                    }
-                    Err(e) => eprintln!("Failed to parse message: {}",e)
-                }
-            }
-            Ok(_) => {}
-            Err(error) => eprintln!("Failed to read message : {}",error)
-        }
-    }
+    socket.on(
+        "message",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+    
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Message proccessing");
+        },
+    );
+
+    socket.on(
+        "sign",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Sign processing");
+        },
+    );
+
+    socket.on(
+        "log",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Log processing");
+        },
+    );
+
+    socket.on(
+        "update_picture_request",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Update pp proccessing");
+        },
+    );
+
+    socket.on(
+        "new_room_request",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("New room proccessing");
+        },
+    );
+
+    socket.on(
+        "get_user_request",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Get user proccessing");
+        },
+    );
+
+    socket.on(
+        "add_user_request",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Add user proccessing");
+        },
+    );
+
+    socket.on(
+        "typing",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Typing proccessing");
+        },
+    );
+
+    socket.on(
+        "typing_end",
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Typing end proccessing");
+        },
+    );
+    
+    socket.on(
+        "update_channel_name", 
+        async |Data::<Value>(data), ack: AckSender| {
+            info!(?data, "Received event");
+
+            // Send acknowledgment immediately
+            ack.send(&data).ok();
+
+            todo!("Update channel name proccessing");
+        },
+    );
 }

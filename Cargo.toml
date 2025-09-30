@@ -24,3 +24,7 @@ openssl-sys = { version = "0.9.100", features = ["vendored"] }
 diesel = { version = "2.2.0", features = ["postgres","uuid","r2d2"] }
 dotenvy = "0.15"
 once_cell = "1.21.3"
+axum = "0.8.5"
+socketioxide = {version = "0.17.2",features = ["v4","tracing","extensions","state","msgpack"]}
+tracing = "0.1.41"
+rmpv = { version = "1.3", features = ["with-serde"] }
