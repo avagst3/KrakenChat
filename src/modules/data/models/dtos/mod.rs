@@ -1,0 +1,16 @@
+pub mod add_user_request_dto;
+pub mod added_to_channel_dto;
+pub mod channel_name_updated;
+pub mod error_dto;
+pub mod get_user_request_dto;
+pub mod get_user_response_dto;
+pub mod log_dto;
+pub mod logged_dto;
+pub mod message_dto;
+pub mod message_receive_dto;
+pub mod new_room_request_dto;
+pub mod sign_dto;
+pub mod typing_dto;
+pub mod typing_end_dto;
+pub mod update_channel_name_dto;
+pub mod update_picture_request_dto;

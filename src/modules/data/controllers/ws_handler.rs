@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use cocoon::MiniCocoon;
 use serde_json::Error;
 use tokio::sync::mpsc;
 use tokio_tungstenite::{accept_async,tungstenite::Message};
@@ -23,8 +24,10 @@ pub(crate) async fn on_connect(
     // Add reference to state data
     let user_repo = state.user_repo.clone();
     let channel_repo = state.channel_repo.clone();
-    let user_channels_repo = state.channel_repo.clone();
+    let user_channels_repo = state.user_channels_repo.clone();
     let curve = state.curve.clone();
+    let server_point = state.server_point;
+    let private_key: Option<MiniCocoon> = None;
 
     socket.emit("auth", &data).ok();
 
@@ -45,7 +48,6 @@ pub(crate) async fn on_connect(
         async |Data::<Value>(data), ack: AckSender| {
             info!(?data, "Received event");
 
-            // Send acknowledgment immediately
             ack.send(&data).ok();
 
             todo!("Sign processing");
@@ -148,3 +150,4 @@ pub(crate) async fn on_connect(
         },
     );
 }
+
