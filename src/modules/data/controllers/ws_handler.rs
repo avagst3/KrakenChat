@@ -1,16 +1,8 @@
-use std::sync::Arc;
 use cocoon::MiniCocoon;
-use serde_json::Error;
-use tokio::sync::mpsc;
-use tokio_tungstenite::{accept_async,tungstenite::Message};
-use futures::{
-    stream::StreamExt,
-    SinkExt
-};
 
-use crate::modules::{crypto::elliptic::EllipticCurve, data::{controllers::{actions::log_action::{log_event, sign_event}, ws_server::AppState, ws_struct::ChannelManager}, models::converters::{crypto_types::KeyPoint, IO_messages::{IMessage, OMessage}}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::UserRepository}}, utils::enums::{InMessageType, OutMessageType}};
+use crate::modules::data::controllers::{actions::log_action::{log_event, sign_event}, ws_server::AppState};
 
-use socketioxide::{adapter::Adapter, extract::{AckSender, Data, SocketRef, State}, SocketIo};
+use socketioxide::extract::{Data, SocketRef, State};
 use rmpv::Value;
 use tracing::info;
 
@@ -29,7 +21,7 @@ pub(crate) async fn on_connect(
     info!(ns = socket.ns(), ?socket.id, "Socket.IO connected");
     
     // Add reference to state data
-    let mut socket_state = SocketState{
+    let _socket_state = SocketState{
         global_state:state.clone(),
         crypto_key:None,
         user_id:None,
@@ -38,7 +30,7 @@ pub(crate) async fn on_connect(
     socket.emit("auth", &data).ok();
 
     socket.on("sign",sign_event);
-    socket.on("log",generic_handler);
+    socket.on("log",log_event);
     socket.on("message",generic_handler);
     socket.on("update_picture_request",generic_handler);
     socket.on("new_room_request",generic_handler);
@@ -48,7 +40,7 @@ pub(crate) async fn on_connect(
     socket.on("typing_end",generic_handler);
     socket.on("update_channel_name",generic_handler);
 }
-async fn generic_handler(socket: SocketRef,Data(data): Data<Value>,State(state): State<SocketState>) {
+async fn generic_handler(socket: SocketRef,Data(data): Data<Value>,State(_state): State<SocketState>) {
     info!("Receive unhandled socket event with {}",data);
     socket.emit("unhanlded_event", "This event is not handled").ok();
 }

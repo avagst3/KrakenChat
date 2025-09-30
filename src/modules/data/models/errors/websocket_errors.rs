@@ -6,7 +6,8 @@ pub enum EventHandlingErrors{
     JsonParsingError(serde_json::Error),
     DataBaseError(diesel::result::Error),
     FileError(std::io::Error),
-    
+    UserNotFoundError,
+    WrongPasswordError,
 }
 
 impl From<serde_json::Error> for EventHandlingErrors {
@@ -33,6 +34,8 @@ impl Display for EventHandlingErrors {
             Self::DataBaseError(e) => Display::fmt(e, f),
             Self::JsonParsingError(e) => Display::fmt(e, f),
             Self::FileError(e) => Display::fmt(&e, f),
+            Self::UserNotFoundError => Display::fmt(&self, f),
+            Self::WrongPasswordError=> Display::fmt(&self, f),
         }
     }
 }
