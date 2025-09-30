@@ -14,6 +14,13 @@ use socketioxide::{adapter::Adapter, extract::{AckSender, Data, SocketRef, State
 use rmpv::Value;
 use tracing::info;
 
+#[derive(Clone)]
+pub(super) struct SocketState{
+    pub global_state : AppState,
+    pub crypto_key : Option<MiniCocoon>,
+    pub user_id : Option<String>
+}
+
 pub(crate) async fn on_connect(
     socket: SocketRef,
     Data(data): Data<Value>,
@@ -22,132 +29,26 @@ pub(crate) async fn on_connect(
     info!(ns = socket.ns(), ?socket.id, "Socket.IO connected");
     
     // Add reference to state data
-    let user_repo = state.user_repo.clone();
-    let channel_repo = state.channel_repo.clone();
-    let user_channels_repo = state.user_channels_repo.clone();
-    let curve = state.curve.clone();
-    let server_point = state.server_point;
-    let private_key: Option<MiniCocoon> = None;
+    let mut socket_state = SocketState{
+        global_state:state.clone(),
+        crypto_key:None,
+        user_id:None,
+    };
 
     socket.emit("auth", &data).ok();
 
-    socket.on(
-        "message",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-    
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("Message proccessing");
-        },
-    );
-
-    socket.on(
-        "sign",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            ack.send(&data).ok();
-
-            todo!("Sign processing");
-        },
-    );
-
-    socket.on(
-        "log",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("Log processing");
-        },
-    );
-
-    socket.on(
-        "update_picture_request",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("Update pp proccessing");
-        },
-    );
-
-    socket.on(
-        "new_room_request",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("New room proccessing");
-        },
-    );
-
-    socket.on(
-        "get_user_request",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("Get user proccessing");
-        },
-    );
-
-    socket.on(
-        "add_user_request",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("Add user proccessing");
-        },
-    );
-
-    socket.on(
-        "typing",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("Typing proccessing");
-        },
-    );
-
-    socket.on(
-        "typing_end",
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("Typing end proccessing");
-        },
-    );
-    
-    socket.on(
-        "update_channel_name", 
-        async |Data::<Value>(data), ack: AckSender| {
-            info!(?data, "Received event");
-
-            // Send acknowledgment immediately
-            ack.send(&data).ok();
-
-            todo!("Update channel name proccessing");
-        },
-    );
+    socket.on("sign",sign_event);
+    socket.on("log",generic_handler);
+    socket.on("message",generic_handler);
+    socket.on("update_picture_request",generic_handler);
+    socket.on("new_room_request",generic_handler);
+    socket.on("get_user_request",generic_handler);
+    socket.on("add_user_request",generic_handler);
+    socket.on("typing",generic_handler);
+    socket.on("typing_end",generic_handler);
+    socket.on("update_channel_name",generic_handler);
 }
-
+async fn generic_handler(socket: SocketRef,Data(data): Data<Value>,State(state): State<SocketState>) {
+    info!("Receive unhandled socket event with {}",data);
+    socket.emit("unhanlded_event", "This event is not handled").ok();
+}

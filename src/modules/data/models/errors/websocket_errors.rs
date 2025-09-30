@@ -6,6 +6,7 @@ pub enum EventHandlingErrors{
     JsonParsingError(serde_json::Error),
     DataBaseError(diesel::result::Error),
     FileError(std::io::Error),
+    
 }
 
 impl From<serde_json::Error> for EventHandlingErrors {

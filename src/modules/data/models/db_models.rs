@@ -1,9 +1,10 @@
 use diesel::prelude::*;
+use serde::{Deserialize, Serialize};
 use crate::schema::{users, channels, user_channels};
 
 
 
-#[derive(Queryable,Selectable)]
+#[derive(Queryable,Selectable,Serialize,Deserialize)]
 pub struct User {
     pub id: String,
     pub name: String,
@@ -20,7 +21,7 @@ pub struct NewUser<'a> {
     pub picture_path:String,
 }
 
-#[derive(Queryable,Selectable)]
+#[derive(Queryable,Selectable,Serialize,Deserialize)]
 pub struct Channel {
     pub id: String,
     pub name: String,

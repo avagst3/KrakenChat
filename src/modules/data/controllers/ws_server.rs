@@ -6,7 +6,7 @@ use num_bigint::BigUint;
 use socketioxide::{SocketIo, SocketIoBuilder};
 use tokio::net::TcpListener;
 
-use crate::modules::{crypto::elliptic::{self, EllipticCurve, Point}, data::{controllers::{ws_handler::on_connect, ws_struct::ChannelManager}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::UserRepository}}};
+use crate::modules::{crypto::{crypto::get_rand_big_uint, elliptic::{self, EllipticCurve, Point}}, data::{controllers::{ws_handler::on_connect, ws_struct::ChannelManager}, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::UserRepository}}};
 
 
 
@@ -16,7 +16,8 @@ pub struct AppState {
     pub channel_repo: Arc<ChannelsRepository>,
     pub user_channels_repo : Arc<UserChannelsRepository>,
     pub curve: Arc<EllipticCurve>,
-    pub server_point: Point
+    pub server_point: Point,
+    pub private_key : BigUint,
 }
 
 
@@ -29,12 +30,14 @@ pub async fn start_server(
 ) -> Result<(),Box<dyn std::error::Error>>{
     let tcp_listener = TcpListener::bind(address).await?;
     let server_point = calc_server_point();
+    let private_key = get_rand_big_uint(128);
     let state = AppState {
         user_repo: user_repository.clone(),
         channel_repo: channel_repository.clone(),
         user_channels_repo: user_channels_repository.clone(),
         curve: curve.clone(),
-        server_point: server_point.clone()
+        server_point: server_point.clone(),
+        private_key : private_key
     };
     let (layer,io) = SocketIo::builder().with_state(state.clone()).build_layer();
     
