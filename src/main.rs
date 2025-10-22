@@ -1,46 +1,31 @@
-use tokio::net::TcpListener;
-use tokio_tungstenite::accept_async;
-use futures_util::{StreamExt, SinkExt};
-use std::net::SocketAddr;
+use std::sync::Arc;
+
+use karkenhead::modules::{crypto::elliptic::EllipticCurve, data::{controllers::ws_server::start_server, repositories::{channels_repository::ChannelsRepository, user_channels_repository::UserChannelsRepository, users_repository::UserRepository}, services::db_service::DB}};
+use num_bigint::BigUint;
 
 #[tokio::main]
 async fn main() {
-    let addr = "127.0.0.1:9001";
-    let listener = TcpListener::bind(&addr).await.expect("Erreur de binding");
-
-    println!("Serveur WebSocket lancé sur ws://{addr}");
-
-    while let Ok((stream, addr)) = listener.accept().await {
-        tokio::spawn(handle_connection(stream, addr));
+    let db_service = &DB;
+    let user_repository = Arc::new(UserRepository::new(&db_service));
+    let user_channels_repository =Arc::new( UserChannelsRepository::new(&db_service));
+    let channel_repository = Arc::new(ChannelsRepository::new(&db_service));
+    
+    let p_str = "69575975402786005864553127688744611604661904828030406215728078089795644535513";
+    let p = BigUint::parse_bytes(p_str.as_bytes(), 10).expect("Invalid number");
+    let a_str = "77137470383344516560613166384539316134292239140009963568904649332938228756063";
+    let a = BigUint::parse_bytes(a_str.as_bytes(), 10).expect("Invalid number");
+    let b_str = "99713242739354763113159387479883977482691262517713627594694599405659686601009";
+    let b = BigUint::parse_bytes(b_str.as_bytes(), 10).expect("Invalid number");
+    let address =String::from("127.0.0.1:2727");
+    println!("---Init curve---");
+    println!("p={}", p);
+    println!("a={}", a);
+    println!("b={}", b);
+    println!("----------------");
+    let curve = Arc::new(EllipticCurve::new(a, b, p));
+    if let Err(e) = start_server(&address, user_repository, channel_repository, user_channels_repository, curve).await {
+        eprintln!("Error while starting the server: {}",e);
     }
-}
-
-async fn handle_connection(stream: tokio::net::TcpStream, addr: SocketAddr) {
-    println!("Nouvelle connexion de {addr}");
-
-    let ws_stream = match accept_async(stream).await {
-        Ok(ws) => ws,
-        Err(e) => {
-            eprintln!("Échec WebSocket handshake avec {addr}: {e}");
-            return;
-        }
-    };
-
-    let (mut write, mut read) = ws_stream.split();
-
-    while let Some(msg) = read.next().await {
-        match msg {
-            Ok(tokio_tungstenite::tungstenite::Message::Text(text)) => {
-                println!("De {addr}: {text}");
-                let _ = write.send(tokio_tungstenite::tungstenite::Message::Text(format!("Echo: {}", text).into())).await;
-            }
-            Ok(_) => {}
-            Err(e) => {
-                eprintln!("Erreur WebSocket avec {addr}: {e}");
-                break;
-            }
-        }
-    }
-
-    println!("Connexion fermée pour {addr}");
+        
+    
 }
