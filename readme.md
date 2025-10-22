@@ -1,9 +1,8 @@
 
 
-<div style="text-align: center;">
+<div style="display:flex;align-items:center;justify-content:center">
 <img src="./assets/logo.png"
-     alt="icon"
-     style="float: center; margin-right: 10px;" />
+     alt="icon"/>
 </div>
 A high-security messaging server build with Rust ans SocketIO. This server provide a real-time communication 
 backbonne for all your messaging app. It use a no log politcy and Eliptic curve encryption system to
